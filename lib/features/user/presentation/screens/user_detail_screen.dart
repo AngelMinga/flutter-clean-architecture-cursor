@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../recipe/presentation/screens/recipes_by_user_screen.dart';
 import '../../domain/entities/user.dart';
 
 class UserDetailScreen extends StatelessWidget {
@@ -22,6 +23,19 @@ class UserDetailScreen extends StatelessWidget {
             Text(user.name, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),
             Text(user.email, style: Theme.of(context).textTheme.bodyMedium),
+            const SizedBox(height: 24),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.restaurant_menu),
+              label: const Text('Ver recetas de este usuario'),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RecipesByUserScreen(userId: user.id, userName: user.name),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
