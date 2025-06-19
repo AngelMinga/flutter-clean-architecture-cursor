@@ -11,4 +11,13 @@ class UserRepositoryImpl implements UserRepository {
 
   @override
   Future<User?> getUserById(String id) => dataSource.getUserById(id);
+
+  @override
+  Future<void> addUser(User user) => dataSource.addUser(user);
+
+  @override
+  Future<void> updateUser(User user) => dataSource.updateUser(user);
+
+  @override
+  Future<void> deleteUser(String id) => dataSource.deleteUser(id);
 } 

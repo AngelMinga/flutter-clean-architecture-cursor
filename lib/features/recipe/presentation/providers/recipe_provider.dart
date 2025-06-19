@@ -4,7 +4,7 @@ import '../../data/repositories/recipe_repository_impl.dart';
 import '../../domain/usecases/get_recipe.dart';
 
 final recipeRepositoryProvider = Provider((ref) {
-  return RecipeRepositoryImpl(dataSource: MockRecipeDataSource());
+  return RecipeRepositoryImpl(dataSource: RecipeLocalDataSource());
 });
 
 final getRecipesProvider = Provider((ref) {

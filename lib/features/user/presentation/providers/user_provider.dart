@@ -16,7 +16,7 @@ final userFutureProvider = FutureProvider<UserModel>((ref) async {
 });
 
 final userRepositoryProvider = Provider((ref) {
-  return UserRepositoryImpl(dataSource: MockUserDataSource());
+  return UserRepositoryImpl(dataSource: UserLocalDataSource());
 });
 
 final getUsersProvider = Provider((ref) {

@@ -1,53 +1,71 @@
 // user_local_data_source.dart
 
+import '../../../../core/storage/database_helper.dart';
 import '../../domain/entities/user.dart';
 
 abstract class UserDataSource {
   Future<List<User>> getAllUsers();
   Future<User?> getUserById(String id);
+  Future<void> addUser(User user);
+  Future<void> updateUser(User user);
+  Future<void> deleteUser(String id);
 }
 
-class MockUserDataSource implements UserDataSource {
-  final List<User> _users = [
-    User(
-      id: '1',
-      name: 'John Doe',
-      email: 'john.doe@example.com',
-      avatarUrl: 'https://randomuser.me/api/portraits/men/1.jpg',
-    ),
-    User(
-      id: '2',
-      name: 'Jane Smith',
-      email: 'jane.smith@example.com',
-      avatarUrl: 'https://randomuser.me/api/portraits/women/2.jpg',
-    ),
-    User(
-      id: '3',
-      name: 'Michael Johnson',
-      email: 'michael.johnson@example.com',
-      avatarUrl: 'https://randomuser.me/api/portraits/men/3.jpg',
-    ),
-    User(
-      id: '4',
-      name: 'Emily Davis',
-      email: 'emily.davis@example.com',
-      avatarUrl: 'https://randomuser.me/api/portraits/women/4.jpg',
-    ),
-  ];
+class UserLocalDataSource implements UserDataSource {
+  final dbHelper = DatabaseHelper();
 
   @override
   Future<List<User>> getAllUsers() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return _users;
+    final db = await dbHelper.database;
+    final maps = await db.query('users');
+    return maps.map((e) => User(
+      id: e['id'] as String,
+      name: e['name'] as String,
+      email: e['email'] as String,
+      avatarUrl: e['avatarUrl'] as String,
+    )).toList();
   }
 
   @override
   Future<User?> getUserById(String id) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    try {
-      return _users.firstWhere((user) => user.id == id);
-    } catch (e) {
-      return null;
+    final db = await dbHelper.database;
+    final maps = await db.query('users', where: 'id = ?', whereArgs: [id]);
+    if (maps.isNotEmpty) {
+      final e = maps.first;
+      return User(
+        id: e['id'] as String,
+        name: e['name'] as String,
+        email: e['email'] as String,
+        avatarUrl: e['avatarUrl'] as String,
+      );
     }
+    return null;
+  }
+
+  @override
+  Future<void> addUser(User user) async {
+    final db = await dbHelper.database;
+    await db.insert('users', {
+      'id': user.id,
+      'name': user.name,
+      'email': user.email,
+      'avatarUrl': user.avatarUrl,
+    });
+  }
+
+  @override
+  Future<void> updateUser(User user) async {
+    final db = await dbHelper.database;
+    await db.update('users', {
+      'name': user.name,
+      'email': user.email,
+      'avatarUrl': user.avatarUrl,
+    }, where: 'id = ?', whereArgs: [user.id]);
+  }
+
+  @override
+  Future<void> deleteUser(String id) async {
+    final db = await dbHelper.database;
+    await db.delete('users', where: 'id = ?', whereArgs: [id]);
   }
 } 

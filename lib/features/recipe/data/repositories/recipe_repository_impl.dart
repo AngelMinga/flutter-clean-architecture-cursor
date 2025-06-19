@@ -14,4 +14,13 @@ class RecipeRepositoryImpl implements RecipeRepository {
 
   @override
   Future<List<Recipe>> getRecipesByAuthorId(String authorId) => dataSource.getRecipesByAuthorId(authorId);
+
+  @override
+  Future<void> addRecipe(Recipe recipe) => dataSource.addRecipe(recipe);
+
+  @override
+  Future<void> updateRecipe(Recipe recipe) => dataSource.updateRecipe(recipe);
+
+  @override
+  Future<void> deleteRecipe(String id) => dataSource.deleteRecipe(id);
 } 

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/user_provider.dart';
 import 'user_detail_screen.dart';
+import '../../domain/entities/user.dart';
+import 'user_form_screen.dart';
 
 class UserScreen extends ConsumerWidget {
   @override
@@ -27,11 +29,65 @@ class UserScreen extends ConsumerWidget {
                   ),
                 );
               },
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.edit),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => UserFormScreen(user: user),
+                        ),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    icon: Icon(Icons.delete),
+                    onPressed: () async {
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text('Eliminar usuario'),
+                          content: Text('¿Estás seguro de eliminar este usuario?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text('Cancelar'),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text('Eliminar'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed == true) {
+                        await ref.read(userRepositoryProvider).deleteUser(user.id);
+                        ref.refresh(usersProvider);
+                      }
+                    },
+                  ),
+                ],
+              ),
             );
           },
         ),
         loading: () => Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => UserFormScreen(),
+            ),
+          );
+        },
+        child: Icon(Icons.add),
+        tooltip: 'Agregar usuario',
       ),
     );
   }
