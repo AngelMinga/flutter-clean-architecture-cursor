@@ -1,5 +1,17 @@
 import '../../domain/repositories/recipe_repository.dart';
+import '../../domain/entities/recipe.dart';
+import '../datasources/recipe_local_data_source.dart';
 
 class RecipeRepositoryImpl implements RecipeRepository {
-  // Implementación de los métodos definidos en RecipeRepository
+  final RecipeDataSource dataSource;
+  RecipeRepositoryImpl({required this.dataSource});
+
+  @override
+  Future<List<Recipe>> getAllRecipes() => dataSource.getAllRecipes();
+
+  @override
+  Future<Recipe?> getRecipeById(String id) => dataSource.getRecipeById(id);
+
+  @override
+  Future<List<Recipe>> getRecipesByAuthorId(String authorId) => dataSource.getRecipesByAuthorId(authorId);
 } 

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/models/user_model.dart';
 import '../../data/datasources/user_local_data_source.dart';
+import '../../data/repositories/user_repository_impl.dart';
+import '../../domain/usecases/get_user.dart';
 
 final userProvider = Provider((ref) {
   // Implementación del provider de usuario
@@ -13,7 +15,15 @@ final userFutureProvider = FutureProvider<UserModel>((ref) async {
   return UserModel.fromJson(response.data);
 });
 
+final userRepositoryProvider = Provider((ref) {
+  return UserRepositoryImpl(dataSource: MockUserDataSource());
+});
+
+final getUsersProvider = Provider((ref) {
+  return GetUsers(ref.read(userRepositoryProvider));
+});
+
 final usersProvider = FutureProvider((ref) async {
-  final dataSource = MockUserDataSource();
-  return dataSource.getAllUsers();
+  final getUsers = ref.read(getUsersProvider);
+  return getUsers();
 }); 

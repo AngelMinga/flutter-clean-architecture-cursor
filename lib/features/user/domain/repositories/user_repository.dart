@@ -1,5 +1,8 @@
 // user_repository.dart
 
+import '../entities/user.dart';
+
 abstract class UserRepository {
-  // Métodos abstractos para el usuario
+  Future<List<User>> getAllUsers();
+  Future<User?> getUserById(String id);
 } 

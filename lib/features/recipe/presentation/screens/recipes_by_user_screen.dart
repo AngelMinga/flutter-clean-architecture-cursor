@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../data/datasources/recipe_local_data_source.dart';
+import '../providers/recipe_provider.dart';
 import 'recipe_detail_screen.dart';
 
 class RecipesByUserScreen extends ConsumerWidget {
@@ -10,11 +10,11 @@ class RecipesByUserScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final dataSource = MockRecipeDataSource();
+    final getRecipesByAuthorId = ref.read(getRecipesByAuthorIdProvider);
     return Scaffold(
       appBar: AppBar(title: Text('Recetas de $userName')),
       body: FutureBuilder(
-        future: dataSource.getRecipesByAuthorId(userId),
+        future: getRecipesByAuthorId(userId),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
