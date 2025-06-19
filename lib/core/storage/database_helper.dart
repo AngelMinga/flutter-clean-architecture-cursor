@@ -26,7 +26,7 @@ class DatabaseHelper {
 
   Future<Database> _initDb() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'app_database1.db');
+    final path = join(dbPath, 'app_database2.db');
     return await openDatabase(
       path,
       version: 1,
@@ -117,7 +117,7 @@ class DatabaseHelper {
           'Quickly stir in the egg and cheese mixture, adding a splash of cooking water if needed.',
           'Serve immediately with extra grated cheese and black pepper.'
         ],
-        imageUrl: 'https://example.com/images/carbonara.jpg',
+        imageUrl: 'https://i.pinimg.com/originals/f2/15/17/f21517c883a15e9f37cb4ec4d98e114a.png',
         preparationTimeMinutes: 25,
         difficulty: 'Medium',
         authorId: '1',
@@ -148,7 +148,7 @@ class DatabaseHelper {
           'Season with salt and pepper.',
           'Garnish with fresh cilantro and serve with rice.'
         ],
-        imageUrl: 'https://example.com/images/curry.jpg',
+        imageUrl: 'https://i.pinimg.com/originals/f2/15/17/f21517c883a15e9f37cb4ec4d98e114a.png',
         preparationTimeMinutes: 40,
         difficulty: 'Easy',
         authorId: '2',
@@ -178,7 +178,7 @@ class DatabaseHelper {
           'Let cool in pans for 10 minutes, then remove to wire racks.',
           'Once completely cool, frost with your favorite chocolate frosting.'
         ],
-        imageUrl: 'https://example.com/images/chocolate_cake.jpg',
+        imageUrl: 'https://i.pinimg.com/originals/f2/15/17/f21517c883a15e9f37cb4ec4d98e114a.png',
         preparationTimeMinutes: 60,
         difficulty: 'Medium',
         authorId: '3',
@@ -206,7 +206,7 @@ class DatabaseHelper {
           'Pour dressing over the salad and toss gently.',
           'Refrigerate for 30 minutes before serving for best flavor.'
         ],
-        imageUrl: 'https://example.com/images/greek_salad.jpg',
+        imageUrl: 'https://i.pinimg.com/originals/f2/15/17/f21517c883a15e9f37cb4ec4d98e114a.png',
         preparationTimeMinutes: 15,
         difficulty: 'Easy',
         authorId: '4',

@@ -12,6 +12,7 @@ class RecipesByUserScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final getRecipesByAuthorId = ref.read(getRecipesByAuthorIdProvider);
+    final recipeRepo = ref.read(recipeRepositoryProvider);
     return Scaffold(
       appBar: AppBar(title: Text('Recetas de $userName')),
       body: FutureBuilder(
@@ -39,11 +40,47 @@ class RecipesByUserScreen extends ConsumerWidget {
                       : null,
                   title: Text(recipe.title),
                   subtitle: Text(recipe.description),
-                  trailing: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('${recipe.preparationTimeMinutes} min'),
-                      Text(recipe.difficulty),
+                      IconButton(
+                        icon: Icon(Icons.edit),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => RecipeFormScreen(recipe: recipe, authorId: userId),
+                            ),
+                          );
+                        },
+                      ),
+                      IconButton(
+                        icon: Icon(Icons.delete),
+                        onPressed: () async {
+                          final confirmed = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: Text('Eliminar receta'),
+                              content: Text('¿Estás seguro de eliminar esta receta?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, false),
+                                  child: Text('Cancelar'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: Text('Eliminar'),
+                                ),
+                              ],
+                            ),
+                          );
+                          if (confirmed == true) {
+                            await recipeRepo.deleteRecipe(recipe.id);
+                            // Refrescar la pantalla
+                            (context as Element).reassemble();
+                          }
+                        },
+                      ),
                     ],
                   ),
                   onTap: () {
