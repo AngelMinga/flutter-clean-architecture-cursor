@@ -1,7 +1,13 @@
 class User {
-  final int id;
+  final String id;
   final String name;
   final String email;
+  final String avatarUrl;
 
-  User({required this.id, required this.name, required this.email});
+  const User({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.avatarUrl,
+  });
 } 
