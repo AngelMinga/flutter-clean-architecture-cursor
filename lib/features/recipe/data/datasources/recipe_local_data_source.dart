@@ -2,6 +2,7 @@
 
 import '../../../../core/storage/database_helper.dart';
 import '../../domain/entities/recipe.dart';
+import '../../domain/entities/recipe_history.dart';
 import 'dart:convert';
 
 abstract class RecipeDataSource {
@@ -11,6 +12,8 @@ abstract class RecipeDataSource {
   Future<void> addRecipe(Recipe recipe);
   Future<void> updateRecipe(Recipe recipe);
   Future<void> deleteRecipe(String id);
+  Future<void> addRecipeHistory(RecipeHistory history);
+  Future<List<RecipeHistory>> getRecipeHistoryByUser(String userId);
 }
 
 class RecipeLocalDataSource implements RecipeDataSource {
@@ -106,5 +109,29 @@ class RecipeLocalDataSource implements RecipeDataSource {
   Future<void> deleteRecipe(String id) async {
     final db = await dbHelper.database;
     await db.delete('recipes', where: 'id = ?', whereArgs: [id]);
+  }
+
+  @override
+  Future<void> addRecipeHistory(RecipeHistory history) async {
+    final db = await dbHelper.database;
+    await db.insert('recipe_history', {
+      'userId': history.userId,
+      'recipeId': history.recipeId,
+      'date': history.date.toIso8601String(),
+      'calories': history.calories,
+    });
+  }
+
+  @override
+  Future<List<RecipeHistory>> getRecipeHistoryByUser(String userId) async {
+    final db = await dbHelper.database;
+    final maps = await db.query('recipe_history', where: 'userId = ?', whereArgs: [userId], orderBy: 'date DESC');
+    return maps.map((e) => RecipeHistory(
+      id: e['id'] as int?,
+      userId: e['userId'] as String,
+      recipeId: e['recipeId'] as String,
+      date: DateTime.parse(e['date'] as String),
+      calories: e['calories'] as int,
+    )).toList();
   }
 } 

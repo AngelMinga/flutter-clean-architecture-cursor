@@ -1,5 +1,6 @@
 import '../../domain/repositories/recipe_repository.dart';
 import '../../domain/entities/recipe.dart';
+import '../../domain/entities/recipe_history.dart';
 import '../datasources/recipe_local_data_source.dart';
 
 class RecipeRepositoryImpl implements RecipeRepository {
@@ -23,4 +24,10 @@ class RecipeRepositoryImpl implements RecipeRepository {
 
   @override
   Future<void> deleteRecipe(String id) => dataSource.deleteRecipe(id);
+
+  @override
+  Future<void> addRecipeHistory(RecipeHistory history) => dataSource.addRecipeHistory(history);
+
+  @override
+  Future<List<RecipeHistory>> getRecipeHistoryByUser(String userId) => dataSource.getRecipeHistoryByUser(userId);
 } 

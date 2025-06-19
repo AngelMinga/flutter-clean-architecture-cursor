@@ -26,10 +26,10 @@ class DatabaseHelper {
 
   Future<Database> _initDb() async {
     final dbPath = await getDatabasesPath();
-    final path = join(dbPath, 'app_database2.db');
+    final path = join(dbPath, 'app_database.db');
     return await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
     );
   }
@@ -40,7 +40,12 @@ class DatabaseHelper {
         id TEXT PRIMARY KEY,
         name TEXT,
         email TEXT,
-        avatarUrl TEXT
+        avatarUrl TEXT,
+        age INTEGER,
+        weight REAL,
+        height REAL,
+        activityLevel TEXT,
+        goal TEXT
       )
     ''');
     await db.execute('''
@@ -56,6 +61,15 @@ class DatabaseHelper {
         authorId TEXT
       )
     ''');
+    await db.execute('''
+      CREATE TABLE recipe_history (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        userId TEXT,
+        recipeId TEXT,
+        date TEXT,
+        calories INTEGER
+      )
+    ''');
 
     // Insertar datos iniciales de usuarios
     final List<User> _users = [
@@ -64,24 +78,44 @@ class DatabaseHelper {
         name: 'John Doe',
         email: 'john.doe@example.com',
         avatarUrl: 'https://randomuser.me/api/portraits/men/1.jpg',
+        age: 30,
+        weight: 80.0,
+        height: 180.0,
+        activityLevel: 'Moderado',
+        goal: 'Mantener',
       ),
       User(
         id: '2',
         name: 'Jane Smith',
         email: 'jane.smith@example.com',
         avatarUrl: 'https://randomuser.me/api/portraits/women/2.jpg',
+        age: 25,
+        weight: 60.0,
+        height: 165.0,
+        activityLevel: 'Alto',
+        goal: 'Ganar músculo',
       ),
       User(
         id: '3',
         name: 'Michael Johnson',
         email: 'michael.johnson@example.com',
         avatarUrl: 'https://randomuser.me/api/portraits/men/3.jpg',
+        age: 40,
+        weight: 90.0,
+        height: 175.0,
+        activityLevel: 'Bajo',
+        goal: 'Perder peso',
       ),
       User(
         id: '4',
         name: 'Emily Davis',
         email: 'emily.davis@example.com',
         avatarUrl: 'https://randomuser.me/api/portraits/women/4.jpg',
+        age: 35,
+        weight: 70.0,
+        height: 170.0,
+        activityLevel: 'Moderado',
+        goal: 'Mantener',
       ),
     ];
     for (final user in _users) {
@@ -90,6 +124,11 @@ class DatabaseHelper {
         'name': user.name,
         'email': user.email,
         'avatarUrl': user.avatarUrl,
+        'age': user.age,
+        'weight': user.weight,
+        'height': user.height,
+        'activityLevel': user.activityLevel,
+        'goal': user.goal,
       });
     }
 
