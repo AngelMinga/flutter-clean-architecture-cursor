@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../data/datasources/recipe_local_data_source.dart';
+import 'recipe_detail_screen.dart';
 
 class RecipesByUserScreen extends ConsumerWidget {
   final String userId;
@@ -45,7 +46,12 @@ class RecipesByUserScreen extends ConsumerWidget {
                     ],
                   ),
                   onTap: () {
-                    // Puedes navegar al detalle de la receta si lo deseas
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => RecipeDetailScreen(recipe: recipe),
+                      ),
+                    );
                   },
                 ),
               );
