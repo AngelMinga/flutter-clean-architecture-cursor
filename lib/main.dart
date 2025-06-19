@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'core/storage/database_helper.dart';
 import 'features/user/presentation/screens/user_screen.dart';
 import 'features/recipe/presentation/screens/recipe_screen.dart';
 
-void main() {
+void main() async{
+  //await DatabaseHelper.deleteDatabaseFile();
   runApp(ProviderScope(child: const MyApp()));
 }
 
