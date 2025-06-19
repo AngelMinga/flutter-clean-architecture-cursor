@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/recipe_provider.dart';
 import 'recipe_detail_screen.dart';
-import '../../domain/entities/recipe.dart';
 import 'recipe_form_screen.dart';
 
 class RecipeScreen extends ConsumerWidget {

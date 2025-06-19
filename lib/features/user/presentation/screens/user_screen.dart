@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../providers/user_provider.dart';
 import 'user_detail_screen.dart';
-import '../../domain/entities/user.dart';
 import 'user_form_screen.dart';
 
 class UserScreen extends ConsumerWidget {

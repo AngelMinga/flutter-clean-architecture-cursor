@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/recipe_provider.dart';
 import 'recipe_detail_screen.dart';
+import 'recipe_form_screen.dart';
 
 class RecipesByUserScreen extends ConsumerWidget {
   final String userId;
@@ -58,6 +59,18 @@ class RecipesByUserScreen extends ConsumerWidget {
             },
           );
         },
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => RecipeFormScreen(authorId: userId),
+            ),
+          );
+        },
+        child: Icon(Icons.add),
+        tooltip: 'Agregar receta',
       ),
     );
   }

@@ -5,7 +5,8 @@ import '../providers/recipe_provider.dart';
 
 class RecipeFormScreen extends ConsumerStatefulWidget {
   final Recipe? recipe;
-  const RecipeFormScreen({this.recipe, super.key});
+  final String? authorId;
+  const RecipeFormScreen({this.recipe, this.authorId, super.key});
 
   @override
   ConsumerState<RecipeFormScreen> createState() => _RecipeFormScreenState();
@@ -32,7 +33,7 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
     _imageUrlController = TextEditingController(text: widget.recipe?.imageUrl ?? '');
     _prepTimeController = TextEditingController(text: widget.recipe?.preparationTimeMinutes.toString() ?? '');
     _difficultyController = TextEditingController(text: widget.recipe?.difficulty ?? '');
-    _authorIdController = TextEditingController(text: widget.recipe?.authorId ?? '');
+    _authorIdController = TextEditingController(text: widget.recipe?.authorId ?? widget.authorId ?? '');
   }
 
   @override
@@ -93,6 +94,7 @@ class _RecipeFormScreenState extends ConsumerState<RecipeFormScreen> {
                 TextFormField(
                   controller: _authorIdController,
                   decoration: InputDecoration(labelText: 'ID de autor'),
+                  readOnly: widget.authorId != null,
                 ),
                 const SizedBox(height: 24),
                 ElevatedButton(
