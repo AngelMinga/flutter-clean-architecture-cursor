@@ -26,4 +26,15 @@ final getUsersProvider = Provider((ref) {
 final usersProvider = FutureProvider((ref) async {
   final getUsers = ref.read(getUsersProvider);
   return getUsers();
+});
+
+final activeUserIdProvider = StateProvider<String?>((ref) => null);
+
+final activeUserProvider = FutureProvider((ref) async {
+  final users = await ref.watch(usersProvider.future);
+  final activeId = ref.watch(activeUserIdProvider);
+  if (activeId != null) {
+    return users.firstWhere((u) => u.id == activeId, orElse: () => users.first);
+  }
+  return users.isNotEmpty ? users.first : null;
 }); 

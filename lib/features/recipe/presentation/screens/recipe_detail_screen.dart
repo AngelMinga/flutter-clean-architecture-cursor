@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/utils/nutrition_helper.dart';
+import '../../../user/presentation/providers/user_provider.dart';
 import '../../domain/entities/recipe.dart';
 import '../../domain/entities/recipe_history.dart';
-import '../../../user/presentation/providers/user_provider.dart';
 import '../providers/recipe_provider.dart';
 
 class RecipeDetailScreen extends ConsumerWidget {
@@ -11,7 +13,7 @@ class RecipeDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usersAsync = ref.watch(usersProvider);
+    final activeUserAsync = ref.watch(activeUserProvider);
     return Scaffold(
       appBar: AppBar(title: Text(recipe.title)),
       body: SingleChildScrollView(
@@ -40,22 +42,32 @@ class RecipeDetailScreen extends ConsumerWidget {
             Text('Pasos', style: Theme.of(context).textTheme.titleLarge),
             ...recipe.steps.asMap().entries.map((entry) => Text('${entry.key + 1}. ${entry.value}')).toList(),
             const SizedBox(height: 24),
-            usersAsync.when(
-              data: (users) => users.isEmpty
+            activeUserAsync.when(
+              data: (user) =>
+              user == null
                   ? Container()
                   : Center(
                       child: ElevatedButton.icon(
                         icon: Icon(Icons.check),
                         label: Text('Registrar como preparada'),
                         onPressed: () async {
-                          final user = users.first;
+                          // Personalización: calorías estimadas por ingredientes y objetivo
+                          final nutrition = NutritionHelper.calculate(user);
+                          // Ejemplo: calorías receta = calorías recomendadas * (preparationTimeMinutes / 60) * factor dificultad
+                          double factor = 1.0;
+                          if (recipe.difficulty.toLowerCase() == 'fácil')
+                            factor = 0.8;
+                          if (recipe.difficulty.toLowerCase() == 'alto')
+                            factor = 1.2;
+                          final calories = (nutrition.calories * (recipe
+                              .preparationTimeMinutes / 60) * factor).round();
                           final addHistory = ref.read(addRecipeHistoryProvider);
                           await addHistory(
                             RecipeHistory(
                               userId: user.id,
                               recipeId: recipe.id,
                               date: DateTime.now(),
-                              calories:  recipe.preparationTimeMinutes * 10, // Ejemplo: 10 kcal por minuto
+                              calories: calories,
                             ),
                           );
                           ScaffoldMessenger.of(context).showSnackBar(

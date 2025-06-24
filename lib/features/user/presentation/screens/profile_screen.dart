@@ -1,26 +1,28 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/utils/nutrition_helper.dart';
+import '../../../recipe/domain/entities/recipe_history.dart';
 import '../../../recipe/presentation/providers/recipe_provider.dart';
 import '../../../recipe/presentation/screens/recipe_detail_screen.dart';
 import '../providers/user_provider.dart';
 import 'profile_edit_screen.dart';
-import '../../../recipe/domain/entities/recipe_history.dart';
 
 class ProfileScreen extends ConsumerWidget {
+  const ProfileScreen({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Para demo, tomamos el primer usuario como "perfil activo"
-    final usersAsync = ref.watch(usersProvider);
+    final activeUserAsync = ref.watch(activeUserProvider);
     final recommendedRecipesAsync = ref.watch(recommendedRecipesProvider);
+    final allRecipesAsync = ref.watch(recipesProvider);
     return Scaffold(
-      body: usersAsync.when(
-        data: (users) {
-          if (users.isEmpty) {
+      body: activeUserAsync.when(
+        data: (user) {
+          if (user == null) {
             return Center(child: Text('No hay usuarios registrados.'));
           }
-          final user = users.first;
           final nutrition = NutritionHelper.calculate(user);
           final getRecipeHistoryByUser = ref.read(getRecipeHistoryByUserProvider);
           return FutureBuilder<List<RecipeHistory>>(
@@ -72,10 +74,10 @@ class ProfileScreen extends ConsumerWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              'Perfil nutricional',
-                              style: Theme.of(context).textTheme.titleLarge,
-                            ),
+                            Text('Perfil nutricional', style: Theme
+                                .of(context)
+                                .textTheme
+                                .titleLarge),
                             const SizedBox(height: 8),
                             Text('Edad: ${user.age ?? '-'} años'),
                             Text('Peso: ${user.weight ?? '-'} kg'),
@@ -131,7 +133,44 @@ class ProfileScreen extends ConsumerWidget {
                             const SizedBox(height: 8),
                             Text('Recetas preparadas: ${history.length}'),
                             Text('Promedio de calorías consumidas: ${history.isEmpty ? 0 : (totalCalories / history.length).round()} kcal'),
-                            Text('Receta favorita (más cocinada): ${favoriteRecipeId ?? '-'}'),
+                            Row(
+                              children: [
+                                Text('Receta favorita: '),
+                                if (favoriteRecipeId != null)
+                                  allRecipesAsync.when(
+                                    data: (recipes) {
+                                      final fav = recipes.firstWhereOrNull((
+                                          r) => r.id == favoriteRecipeId);
+                                      if (fav != null) {
+                                        return GestureDetector(
+                                          onTap: () {
+                                            Navigator.push(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    RecipeDetailScreen(
+                                                        recipe: fav),
+                                              ),
+                                            );
+                                          },
+                                          child: Text(fav.title,
+                                              style: TextStyle(color: Theme
+                                                  .of(context)
+                                                  .colorScheme
+                                                  .primary,
+                                                  decoration: TextDecoration
+                                                      .underline)),
+                                        );
+                                      }
+                                      return Text('-');
+                                    },
+                                    loading: () => Text('...'),
+                                    error: (e, _) => Text('-'),
+                                  )
+                                else
+                                  Text('-'),
+                              ],
+                            ),
                           ],
                         ),
                       ),
